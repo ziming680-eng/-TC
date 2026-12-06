@@ -15,7 +15,8 @@ local CONFIG = {
 		IN = "rbxassetid://12222095",
 		BRAKE = "rbxassetid://12222132",
 		TURN = "rbxassetid://12222124",
-		LAUGH = "rbxassetid://12222124",
+		LAUGH = "",
+		BELLS = "rbxassetid://1845570720",
 		DROP = "rbxassetid://12222140",
 		BURST = "rbxassetid://12222084",
 		OUT = "rbxassetid://12222095",
@@ -1134,6 +1135,9 @@ local function main()
 	if CONFIG.SOUND.ENABLED and CONFIG.SOUND.BGM ~= "" then
 		bgm = newSound(CONFIG.SOUND.BGM, 0.24, 1, true)
 	end
+	if CONFIG.SOUND.ENABLED and CONFIG.SOUND.LAUGH == "" and CONFIG.SOUND.BELLS ~= "" then
+		newSound(CONFIG.SOUND.BELLS, 0, 1, false)
+	end
 
 	local startX = DIR == 1 and -0.38 or 1.38
 	local midX = 0.5
@@ -1624,8 +1628,9 @@ local function main()
 				task.wait(0.22)
 			end
 		end)
+		local greetKey = (CONFIG.SOUND.LAUGH ~= "" and "LAUGH") or "BELLS"
 		for i = 1, 3 do
-			sfx("LAUGH", 0.28 + i * 0.02, 0.98 + i * 0.07, (i - 1) * 0.17, 0.55)
+			sfx(greetKey, 0.30 + i * 0.02, 0.98 + i * 0.09, (i - 1) * 0.19, 1.05)
 		end
 		local waveAngles = { -128, -104, -146, -112, -140, -118 }
 		for _, a in ipairs(waveAngles) do
