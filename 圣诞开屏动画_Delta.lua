@@ -10,7 +10,7 @@ local CONFIG = {
 	SNOW_COUNT = 46,
 	SOUND = {
 		ENABLED = true,
-		MASTER = 0.60,
+		MASTER = 1.80,
 		BGM = "rbxassetid://9038470580",
 		IN = "rbxassetid://12222095",
 		BRAKE = "rbxassetid://12222132",
@@ -1459,7 +1459,7 @@ local function main()
 		local g = dropGift
 		local gx, gy = g.Position.X.Scale, g.Position.Y.Scale
 		for i = 1, 3 do
-			sfx("BRAKE", 0.13 + i * 0.02, 1.30 + i * 0.06, 0, 0.45)
+			sfx("BRAKE", 0.22 + i * 0.03, 1.30 + i * 0.06, 0, 0.45)
 			play(g, TI(0.085, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
 				{ Rotation = 9 * DIR, Position = UDim2.new(gx, 0, gy - 0.007, 0) })
 			play(g, TI(0.085, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
@@ -1630,7 +1630,7 @@ local function main()
 		end)
 		local greetKey = (CONFIG.SOUND.LAUGH ~= "" and "LAUGH") or "BELLS"
 		for i = 1, 3 do
-			sfx(greetKey, 0.30 + i * 0.02, 0.98 + i * 0.09, (i - 1) * 0.19, 1.05)
+			sfx(greetKey, 0.46 + i * 0.04, 0.98 + i * 0.09, (i - 1) * 0.19, 1.05)
 		end
 		local waveAngles = { -128, -104, -146, -112, -140, -118 }
 		for _, a in ipairs(waveAngles) do
