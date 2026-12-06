@@ -8,7 +8,18 @@ local CONFIG = {
 	T_OUT = 0.85,
 	T_FADEOUT = 1.20,
 	SNOW_COUNT = 46,
-	SOUND_ID = "",
+	SOUND = {
+		ENABLED = true,
+		MASTER = 0.60,
+		BGM = "rbxassetid://9038470580",
+		IN = "rbxassetid://12222095",
+		BRAKE = "rbxassetid://12222132",
+		TURN = "rbxassetid://12222124",
+		LAUGH = "rbxassetid://12222124",
+		DROP = "rbxassetid://12222140",
+		BURST = "rbxassetid://12222084",
+		OUT = "rbxassetid://12222095",
+	},
 	GREETING = "Ho Ho Ho!",
 	TITLE = "MERRY CHRISTMAS",
 	SUBTITLE = "WISH YOU A WARM WINTER",
@@ -50,14 +61,18 @@ local function main()
 	pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, false) end)
 
 	local running, stopped = true, false
-	local hbConn, resizeConn, sound = nil, nil, nil
+	local hbConn, resizeConn, bgm = nil, nil, nil
+	local soundPool = {}
 
 	local function stop()
 		if stopped then return end
 		stopped, running = true, false
 		if hbConn then pcall(function() hbConn:Disconnect() end) end
 		if resizeConn then pcall(function() resizeConn:Disconnect() end) end
-		if sound then pcall(function() sound:Stop() end) end
+		for _, o in ipairs(soundPool) do
+			pcall(function() o:Stop() end)
+			pcall(function() o:Destroy() end)
+		end
 		for _, o in ipairs(hiddenGui) do pcall(function() o.Enabled = true end) end
 		pcall(function() StarterGui:SetCore("TopbarEnabled", true) end)
 		pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, true) end)
@@ -1084,11 +1099,40 @@ local function main()
 	local introCover = mkFrame(root, "IntroCover", UDim2.new(-0.05, 0, -0.05, 0),
 		UDim2.new(1.1, 0, 1.1, 0), Color3.fromRGB(3, 6, 18), 28)
 
-	if CONFIG.SOUND_ID ~= "" then
-		sound = Instance.new("Sound")
-		sound.SoundId = CONFIG.SOUND_ID
-		sound.Volume = 0.35
-		sound.Parent = gui
+	local SoundService = game:GetService("SoundService")
+	local function newSound(id, vol, speed, looped)
+		if not CONFIG.SOUND.ENABLED or id == "" then return nil end
+		local o
+		local ok = pcall(function()
+			o = Instance.new("Sound")
+			o.SoundId = id
+			o.Volume = (vol or 0.5) * CONFIG.SOUND.MASTER
+			o.PlaybackSpeed = speed or 1
+			o.Looped = looped or false
+			o.Parent = SoundService
+		end)
+		if not ok or not o then return nil end
+		soundPool[#soundPool + 1] = o
+		return o
+	end
+	local function sfx(key, vol, speed, delay, life)
+		if not CONFIG.SOUND.ENABLED then return end
+		local id = CONFIG.SOUND[key]
+		if not id or id == "" then return end
+		task.spawn(function()
+			if delay and delay > 0 then task.wait(delay) end
+			if not running or stopped then return end
+			local o = newSound(id, vol, speed, false)
+			if not o then return end
+			pcall(function() o:Play() end)
+			task.delay(life or 6.5, function()
+				pcall(function() o:Stop() end)
+				pcall(function() o:Destroy() end)
+			end)
+		end)
+	end
+	if CONFIG.SOUND.ENABLED and CONFIG.SOUND.BGM ~= "" then
+		bgm = newSound(CONFIG.SOUND.BGM, 0.24, 1, true)
 	end
 
 	local startX = DIR == 1 and -0.38 or 1.38
@@ -1397,6 +1441,12 @@ local function main()
 		for _, it in ipairs(items) do
 			pcall(function() TweenService:Create(it[1], it[2], it[3]):Play() end)
 		end
+		for _, o in ipairs(soundPool) do
+			pcall(function()
+				TweenService:Create(o, TI(CONFIG.T_FADEOUT, Enum.EasingStyle.Sine,
+					Enum.EasingDirection.InOut), { Volume = 0 }):Play()
+			end)
+		end
 		task.wait(CONFIG.T_FADEOUT)
 	end
 
@@ -1405,6 +1455,7 @@ local function main()
 		local g = dropGift
 		local gx, gy = g.Position.X.Scale, g.Position.Y.Scale
 		for i = 1, 3 do
+			sfx("BRAKE", 0.13 + i * 0.02, 1.30 + i * 0.06, 0, 0.45)
 			play(g, TI(0.085, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
 				{ Rotation = 9 * DIR, Position = UDim2.new(gx, 0, gy - 0.007, 0) })
 			play(g, TI(0.085, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
@@ -1434,6 +1485,7 @@ local function main()
 		end
 		table.insert(burst, { g, TI(0.16, Enum.EasingStyle.Quad),
 			{ Size = UDim2.new(0, 130, 0, 76) } })
+		sfx("BURST", 0.55, 1.0, 0, 3.0)
 		playAll(burst)
 		if not running or stopped then return end
 
@@ -1480,7 +1532,8 @@ local function main()
 
 	local function timeline()
 		play(introCover, TI(CONFIG.T_FADEIN, Enum.EasingStyle.Sine), { BackgroundTransparency = 1 })
-		if sound then pcall(function() sound:Play() end) end
+		if bgm then pcall(function() bgm:Play() end) end
+		sfx("IN", 0.40, 0.95, 0, 1.6)
 
 		entrySpraying = true
 		spawnEntrySnowSpray()
@@ -1490,6 +1543,7 @@ local function main()
 
 		legsMoving = false
 		entrySpraying = false
+		sfx("BRAKE", 0.30, 1.20, 0, 1.2)
 		task.spawn(function()
 			playAll({
 				{ title, TI(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
@@ -1547,6 +1601,7 @@ local function main()
 			{ Rotation = 12 * DIR } })
 		table.insert(turn, { armRest, TI(CONFIG.T_TURN, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
 			{ Rotation = -8 * DIR } })
+		sfx("TURN", 0.26, 1.15, 0, 1.0)
 		playAll(turn)
 
 		task.spawn(function()
@@ -1569,7 +1624,9 @@ local function main()
 				task.wait(0.22)
 			end
 		end)
-		if sound then pcall(function() sound.TimePosition = 0; sound:Play() end) end
+		for i = 1, 3 do
+			sfx("LAUGH", 0.28 + i * 0.02, 0.98 + i * 0.07, (i - 1) * 0.17, 0.55)
+		end
 		local waveAngles = { -128, -104, -146, -112, -140, -118 }
 		for _, a in ipairs(waveAngles) do
 			play(arm, TI(CONFIG.T_WAVE / #waveAngles, Enum.EasingStyle.Sine,
@@ -1615,6 +1672,7 @@ local function main()
 			{ Rotation = -152 * DIR })
 		play(arm, TI(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
 			{ Rotation = 48 * DIR })
+		sfx("DROP", 0.28, 1.10, 0, 1.0)
 		spawnDropGift()
 		task.spawn(function()
 			play(arm, TI(0.46, Enum.EasingStyle.Sine, Enum.EasingDirection.Out),
@@ -1623,6 +1681,7 @@ local function main()
 		while not dropLanded and not stopped do task.wait(0.04) end
 
 		legsMoving = true
+		sfx("OUT", 0.70, 1.28, 0, 2.2)
 		spawnSpeedLines()
 		spawnSnowSpray()
 		spawnAfterimages()
