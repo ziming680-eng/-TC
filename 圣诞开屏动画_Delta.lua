@@ -326,40 +326,41 @@ local function main()
 	local function makeTree(x, y, w, h, lit)
 		local g = mkFrame(camera, "Tree", UDim2.new(x, 0, y, 0), UDim2.new(w, 0, h, 0),
 			WHITE, 7, nil, 1)
-		mkFrame(g, "Trunk", UDim2.new(0.435, 0, 0.845, 0), UDim2.new(0.130, 0, 0.170, 0),
-			Color3.fromRGB(92, 58, 38), 8, 0.18)
-		mkFrame(g, "TrunkHi", UDim2.new(0.450, 0, 0.850, 0), UDim2.new(0.036, 0, 0.158, 0),
-			Color3.fromRGB(146, 100, 64), 9, 0.2, 0.5)
 		local halfAt = function(t)
-			return 0.042 + (t ^ 0.86) * 0.438
+			return 0.040 + (t ^ 0.86) * 0.440
 		end
-		local N = 12
+		local N = 14
 		for i = 1, N do
 			local t = (i - 1) / (N - 1)
+			local fade = (t ^ 1.35) * (lit and 0.62 or 0.82)
 			local half = halfAt(t)
 			local lx, lw = 0.5 - half, half * 2
-			local yy = 0.012 + t * 0.848
+			local yy = 0.010 + t * 0.900
 			local row = mkFrame(g, "Needle" .. i,
-				UDim2.new(lx, 0, yy, 0), UDim2.new(lw, 0, 0.098, 0),
-				Color3.fromRGB(14 + i, 66 + i * 4, 44 + i * 2), 9, 0.44)
+				UDim2.new(lx, 0, yy, 0), UDim2.new(lw, 0, 0.092, 0),
+				Color3.fromRGB(14 + i, 66 + i * 4, 44 + i * 2), 7, 0.44, fade)
 			mkFrame(row, "NeedleShade", UDim2.new(0.58, 0, 0.06, 0),
-				UDim2.new(0.42, 0, 0.86, 0), Color3.fromRGB(9, 44, 32), 10, 0.44, 0.42)
+				UDim2.new(0.42, 0, 0.86, 0), Color3.fromRGB(9, 44, 32), 7, 0.44,
+				0.42 + fade)
 			mkFrame(row, "NeedleHi", UDim2.new(0.05, 0, 0.10, 0),
-				UDim2.new(0.26, 0, 0.54, 0), Color3.fromRGB(52, 132, 78), 10, 0.5, 0.52)
-			if i % 3 == 0 then
-				mkFrame(g, "SnowEdge" .. i,
-					UDim2.new(lx - 0.008, 0, yy + 0.070, 0),
-					UDim2.new(lw + 0.016, 0, 0.017, 0), WHITE, 11, 0.5, 0.80)
+				UDim2.new(0.26, 0, 0.54, 0), Color3.fromRGB(52, 132, 78), 7, 0.5,
+				0.52 + fade * 0.8)
+			local snow = mkFrame(g, "SnowEdge" .. i,
+				UDim2.new(lx + 0.010, 0, yy + 0.066, 0),
+				UDim2.new(lw - 0.020, 0, 0.022, 0), WHITE, 7, 0.5,
+				0.22 + fade * 0.9)
+			snow.Rotation = (i % 2 == 0) and 1.2 or -1.2
+			if i % 2 == 0 then
+				mkFrame(g, "SnowPatch" .. i,
+					UDim2.new(lx + 0.10 + (i % 3) * 0.14, 0, yy + 0.030, 0),
+					UDim2.new(0.16, 0, 0.026, 0), WHITE, 7, 0.5,
+					0.38 + fade)
 			end
 		end
 		mkFrame(g, "Tip", UDim2.new(0.478, 0, -0.012, 0),
-			UDim2.new(0.044, 0, 0.060, 0), Color3.fromRGB(34, 104, 62), 10, 0.5)
-		mkFrame(g, "TipSnow", UDim2.new(0.486, 0, -0.016, 0),
-			UDim2.new(0.028, 0, 0.016, 0), WHITE, 11, 0.5, 0.72)
-		mkFrame(g, "SnowMound", UDim2.new(0.20, 0, 0.955, 0), UDim2.new(0.60, 0, 0.10, 0),
-			WHITE, 12, 0.5)
-		mkFrame(g, "SnowMoundHi", UDim2.new(0.28, 0, 0.958, 0), UDim2.new(0.44, 0, 0.032, 0),
-			WHITE, 13, 0.5, 0.45)
+			UDim2.new(0.044, 0, 0.062, 0), Color3.fromRGB(34, 104, 62), 7, 0.5)
+		mkFrame(g, "TipSnow", UDim2.new(0.484, 0, -0.018, 0),
+			UDim2.new(0.032, 0, 0.022, 0), WHITE, 7, 0.5, 0.20)
 		if lit then
 			local function wirePt(t)
 				return 0.5 + math.sin(t * math.pi * 3.6) * (0.055 + t * 0.335),
@@ -373,7 +374,7 @@ local function main()
 					UDim2.new((ax + bx) / 2, 0, (ay + by) / 2, 0),
 					UDim2.new(0, math.sqrt(((bx - ax) * w * 1600) ^ 2
 						+ ((by - ay) * h * 900) ^ 2) + 2, 0, 3),
-					Color3.fromRGB(210, 184, 92), 11, 0.5, 0.50)
+					Color3.fromRGB(210, 184, 92), 7, 0.5, 0.50)
 				seg.AnchorPoint = Vector2.new(0.5, 0.5)
 				seg.Rotation = math.deg(math.atan2((by - ay) * h * 900,
 					(bx - ax) * w * 1600))
@@ -388,7 +389,7 @@ local function main()
 				local xx, yy = wirePt(t)
 				local col = palette[(i - 1) % 5 + 1]
 				local back = (i % 2 == 0)
-				local gz, bz, hz = back and 10 or 12, back and 11 or 13, back and 12 or 14
+				local gz, bz, hz = back and 5 or 7, back and 6 or 7, back and 6 or 7
 				local gsz, bsz = back and 19 or 27, back and 11 or 16
 				local glow = mkFrame(g, "BulbGlow" .. i,
 					UDim2.new(xx, 0, yy, 0), UDim2.new(0, gsz, 0, gsz), col, gz, 0.5,
@@ -409,44 +410,50 @@ local function main()
 					base = back and 0.62 or 0.42, amp = back and 0.20 or 0.30,
 				}
 			end
-			local starY = 0.004
-			local function starFrame(name, ox, oy, ww, hh, col, z, rad, tr)
-				local f = mkFrame(g, name, UDim2.new(0.5, ox, starY, oy),
-					UDim2.new(0, ww, 0, hh), col, z, rad, tr)
+			local function softGlow(name, size, col, tr, z)
+				local f = mkFrame(g, name, UDim2.new(0.5, 0, 0.004, 0),
+					UDim2.new(0, size, 0, size), col, z, 0.5, tr)
 				f.AnchorPoint = Vector2.new(0.5, 0.5)
+				local gr = Instance.new("UIGradient")
+				gr.Rotation = 90
+				gr.Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0.00, 1.00),
+					NumberSequenceKeypoint.new(0.50, 0.20),
+					NumberSequenceKeypoint.new(1.00, 1.00),
+				})
+				gr.Parent = f
 				return f
 			end
-			local sg1 = starFrame("StarGlow", 0, 0, 78, 78, GOLD, 12, 0.5, 0.40)
-			starFrame("StarGlow2", 0, 0, 50, 50, Color3.fromRGB(255, 240, 176), 13, 0.5, 0.28)
+			local sg1 = softGlow("StarGlow", 66, GOLD, 0.62, 7)
+			softGlow("StarGlow2", 40, Color3.fromRGB(255, 242, 186), 0.52, 7)
 			treeLights[#treeLights + 1] = {
-				obj = sg1, phase = 0.4, base = 0.36, amp = 0.26,
+				obj = sg1, phase = 0.4, base = 0.58, amp = 0.24,
 			}
-			local pts = {}
-			for k = 0, 9 do
-				local ang = math.rad(-90 + k * 36)
-				local rad = (k % 2 == 0) and 27 or 11.5
-				pts[k + 1] = { math.cos(ang) * rad, math.sin(ang) * rad }
-			end
-			for k = 1, 10 do
-				local a, b = pts[k], pts[k % 10 + 1]
-				local dx, dy = b[1] - a[1], b[2] - a[2]
-				local ln = math.sqrt(dx * dx + dy * dy) + 1
-				local seg = starFrame("StarEdge" .. k, (a[1] + b[1]) / 2,
-					(a[2] + b[2]) / 2, ln, 4, Color3.fromRGB(255, 232, 132), 15, 0.5)
-				seg.Rotation = math.deg(math.atan2(dy, dx))
-			end
-			local core = starFrame("StarCore", 0, 0, 22, 22,
-				Color3.fromRGB(255, 226, 112), 14, 0.5)
-			core.Rotation = 45
-			starFrame("StarCoreHi", -3, -3, 9, 9,
-				Color3.fromRGB(255, 248, 206), 15, 0.5, 0.30)
+			local star = Instance.new("TextLabel")
+			star.Name = "StarTop"
+			star.Text = "★"
+			star.Font = Enum.Font.GothamBold
+			star.TextScaled = true
+			star.TextColor3 = Color3.fromRGB(255, 226, 112)
+			star.BackgroundTransparency = 1
+			star.TextTransparency = 0
+			star.Size = UDim2.new(0, 46, 0, 46)
+			star.Position = UDim2.new(0.5, 0, 0.004, 0)
+			star.AnchorPoint = Vector2.new(0.5, 0.5)
+			star.ZIndex = 7
+			star.Parent = g
+			local starEdge = Instance.new("UIStroke")
+			starEdge.Color = Color3.fromRGB(255, 246, 198)
+			starEdge.Thickness = 1.5
+			starEdge.Transparency = 0.30
+			starEdge.Parent = star
 		end
 	end
-	makeTree(0.032, 0.675, 0.135, 0.275)
-	makeTree(0.145, 0.745, 0.088, 0.205)
-	makeTree(0.232, 0.752, 0.084, 0.198, true)
-	makeTree(0.845, 0.705, 0.115, 0.245)
-	makeTree(0.935, 0.765, 0.078, 0.185)
+	makeTree(0.032, 0.692, 0.132, 0.268)
+	makeTree(0.145, 0.758, 0.086, 0.200)
+	makeTree(0.232, 0.766, 0.084, 0.196, true)
+	makeTree(0.845, 0.720, 0.112, 0.238)
+	makeTree(0.935, 0.778, 0.076, 0.180)
 
 	local flakes = {}
 	for i = 1, CONFIG.SNOW_COUNT do
@@ -520,34 +527,30 @@ local function main()
 	mkFrame(art, "RunnerTipHi", UDim2.new(0.963, 0, 0.761, 0), UDim2.new(0.017, 0, 0.017, 0), WHITE, 11, 0.5, 0.55)
 	mkFrame(art, "RunnerBack", UDim2.new(0.18, 0, 0.915, 0), UDim2.new(0.66, 0, 0.018, 0), GOLD_D, 9, 0.5)
 	mkFrame(art, "RunnerShine", UDim2.new(0.17, 0, 0.869, 0), UDim2.new(0.70, 0, 0.008, 0), WHITE, 10, 0.5, 0.55)
-	for layer = 1, 3 do
-		for i = 1, 9 do
-			local u, v = (i - 1) / 9, i / 9
-			local function pt(t)
-				return 0.150 - 0.092 * t,
-					0.880 - 0.080 * math.sin(t * math.pi * 0.5) - 0.007 * t
-			end
-			local ax, ay = pt(u)
-			local bx, by = pt(v)
-			local oy = (layer == 1 and 0.009) or (layer == 3 and -0.005) or 0
-			local thick = (layer == 3 and 3) or (layer == 1 and 11) or 13
-			local col = (layer == 1 and GOLD_D) or (layer == 3 and WHITE) or GOLD
-			local tr = (layer == 3 and 0.5) or nil
-			local wpx = math.sqrt(((bx - ax) * CONFIG.SLEIGH_W) ^ 2
-				+ ((by - ay) * CONFIG.SLEIGH_H) ^ 2) + 3
-			local seg = mkFrame(art, "BackCurl" .. layer .. "_" .. i,
-				UDim2.new((ax + bx) / 2, 0, (ay + by) / 2 + oy, 0),
-				UDim2.new(0, wpx, 0, thick), col, layer == 1 and 9 or 10, 0.5, tr)
+	local curlPts = {
+		{ 0.162, 0.880 }, { 0.124, 0.860 }, { 0.096, 0.828 }, { 0.078, 0.792 },
+	}
+	local function curlLayer(tag, col, thick, z, oy, tr)
+		for i = 1, #curlPts - 1 do
+			local a, b = curlPts[i], curlPts[i + 1]
+			local dx, dy = (b[1] - a[1]) * CONFIG.SLEIGH_W,
+				(b[2] - a[2]) * CONFIG.SLEIGH_H
+			local len = math.sqrt(dx * dx + dy * dy) + 16
+			local seg = mkFrame(art, tag .. i,
+				UDim2.new((a[1] + b[1]) / 2, 0, (a[2] + b[2]) / 2 + oy, 0),
+				UDim2.new(0, len, 0, thick), col, z, 0.5, tr)
 			seg.AnchorPoint = Vector2.new(0.5, 0.5)
-			seg.Rotation = math.deg(math.atan2((by - ay) * CONFIG.SLEIGH_H,
-				(bx - ax) * CONFIG.SLEIGH_W))
+			seg.Rotation = math.deg(math.atan2(dy, dx))
 		end
 	end
-	local backTip = mkFrame(art, "BackCurlTip", UDim2.new(0.054, 0, 0.786, 0),
-		UDim2.new(0, 17, 0, 17), GOLD, 10, 0.5)
+	curlLayer("BackCurlDark", GOLD_D, 14, 9, 0.008, nil)
+	curlLayer("BackCurlGold", GOLD, 11, 10, 0, nil)
+	curlLayer("BackCurlHi", WHITE, 3, 11, -0.007, 0.48)
+	local backTip = mkFrame(art, "BackCurlTip", UDim2.new(0.076, 0, 0.790, 0),
+		UDim2.new(0, 15, 0, 15), GOLD, 10, 0.5)
 	backTip.AnchorPoint = Vector2.new(0.5, 0.5)
-	mkFrame(art, "BackCurlTipHi", UDim2.new(0.050, 0, 0.783, 0),
-		UDim2.new(0, 6, 0, 6), WHITE, 11, 0.5, 0.55)
+	mkFrame(art, "BackCurlTipHi", UDim2.new(0.073, 0, 0.787, 0),
+		UDim2.new(0, 5, 0, 5), WHITE, 11, 0.5, 0.5)
 	mkFrame(art, "Strut1", UDim2.new(0.30, 0, 0.795, 0), UDim2.new(0.022, 0, 0.080, 0), GOLD, 9, 0.3)
 	mkFrame(art, "Strut2", UDim2.new(0.78, 0, 0.795, 0), UDim2.new(0.022, 0, 0.080, 0), GOLD, 9, 0.3)
 
