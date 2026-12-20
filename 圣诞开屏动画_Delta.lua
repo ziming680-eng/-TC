@@ -15,11 +15,24 @@ local CONFIG = {
 		IN = "rbxassetid://12222095",
 		BRAKE = "rbxassetid://12222132",
 		TURN = "rbxassetid://12222124",
+		VOICE = "",
 		LAUGH = "",
 		BELLS = "rbxassetid://1845570720",
 		DROP = "rbxassetid://12222140",
 		BURST = "rbxassetid://12222084",
 		OUT = "rbxassetid://12222095",
+	},
+	LOCAL_AUDIO = {
+		BGM = "xmas_bgm.mp3",
+		IN = "xmas_in.mp3",
+		BRAKE = "xmas_brake.mp3",
+		TURN = "xmas_turn.mp3",
+		VOICE = "xmas_voice.mp3",
+		LAUGH = "xmas_laugh.mp3",
+		BELLS = "xmas_bells.mp3",
+		DROP = "xmas_drop.mp3",
+		BURST = "xmas_burst.mp3",
+		OUT = "xmas_out.mp3",
 	},
 	GREETING = "Ho Ho Ho!",
 	TITLE = "MERRY CHRISTMAS",
@@ -64,6 +77,7 @@ local function main()
 	local running, stopped = true, false
 	local hbConn, resizeConn, bgm = nil, nil, nil
 	local soundPool = {}
+	local localLaughFull = false
 
 	local function stop()
 		if stopped then return end
@@ -1132,11 +1146,28 @@ local function main()
 			end)
 		end)
 	end
+	if CONFIG.SOUND.ENABLED and type(isfile) == "function"
+		and type(getcustomasset) == "function" then
+		for key, file in pairs(CONFIG.LOCAL_AUDIO) do
+			pcall(function()
+				if isfile(file) then
+					local id = getcustomasset(file)
+					if id and id ~= "" then
+						CONFIG.SOUND[key] = id
+						if key == "LAUGH" then localLaughFull = true end
+					end
+				end
+			end)
+		end
+	end
 	if CONFIG.SOUND.ENABLED and CONFIG.SOUND.BGM ~= "" then
 		bgm = newSound(CONFIG.SOUND.BGM, 0.24, 1, true)
 	end
-	if CONFIG.SOUND.ENABLED and CONFIG.SOUND.LAUGH == "" and CONFIG.SOUND.BELLS ~= "" then
+	if CONFIG.SOUND.ENABLED and CONFIG.SOUND.BELLS ~= "" then
 		newSound(CONFIG.SOUND.BELLS, 0, 1, false)
+	end
+	if CONFIG.SOUND.ENABLED and CONFIG.SOUND.VOICE ~= "" then
+		newSound(CONFIG.SOUND.VOICE, 0, 1, false)
 	end
 
 	local startX = DIR == 1 and -0.38 or 1.38
@@ -1628,9 +1659,15 @@ local function main()
 				task.wait(0.22)
 			end
 		end)
-		local greetKey = (CONFIG.SOUND.LAUGH ~= "" and "LAUGH") or "BELLS"
-		for i = 1, 3 do
-			sfx(greetKey, 0.46 + i * 0.04, 0.98 + i * 0.09, (i - 1) * 0.19, 1.05)
+		if CONFIG.SOUND.VOICE ~= "" then
+			sfx("VOICE", 0.62, 1, 0, 2.4)
+		elseif localLaughFull then
+			sfx("LAUGH", 0.52, 1, 0, 1.8)
+		else
+			local greetKey = (CONFIG.SOUND.LAUGH ~= "" and "LAUGH") or "BELLS"
+			for i = 1, 3 do
+				sfx(greetKey, 0.46 + i * 0.04, 0.98 + i * 0.09, (i - 1) * 0.19, 1.05)
+			end
 		end
 		local waveAngles = { -128, -104, -146, -112, -140, -118 }
 		for _, a in ipairs(waveAngles) do
