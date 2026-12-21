@@ -63,10 +63,12 @@ local function main()
 	local hiddenCore = {}
 	local hiddenSeen = {}
 	local coreTypes = {}
-	local coreGui = game:GetService("CoreGui")
+	local coreGui = nil
+	pcall(function() coreGui = game:GetService("CoreGui") end)
 
 	local function suppressGUI()
 		local function sweep(container, bucket)
+			if type(container) ~= "userdata" and type(container) ~= "table" then return end
 			pcall(function()
 				for _, o in ipairs(container:GetChildren()) do
 					if o ~= gui and not hiddenSeen[o] then
@@ -86,7 +88,7 @@ local function main()
 		sweep(playerGui, hiddenGui)
 		sweep(coreGui, hiddenCore)
 	end
-	suppressGUI()
+	pcall(suppressGUI)
 	pcall(function() StarterGui:SetCore("TopbarEnabled", false) end)
 	pcall(function()
 		for _, e in ipairs(Enum.CoreGuiType:GetEnumItems()) do
@@ -1399,7 +1401,7 @@ local function main()
 		suppressTimer = suppressTimer + dt
 		if suppressTimer >= 0.25 then
 			suppressTimer = 0
-			suppressGUI()
+			pcall(suppressGUI)
 		end
 		local t = os.clock() - t0
 		for _, f in ipairs(flakes) do
