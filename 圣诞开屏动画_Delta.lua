@@ -88,6 +88,38 @@ local function main()
 	local hbConn, resizeConn, bgm = nil, nil, nil
 	local soundPool = {}
 	local localLaughFull = false
+	local ourSounds = {}
+	local muteMap = {}
+	local groupMap = {}
+	local muteTimer, sweepTimer = 0, 0
+	local function muteGameAudio(full)
+		if full then
+			pcall(function()
+				for _, o in ipairs(game:GetDescendants()) do
+					if o:IsA("Sound") then
+						if not ourSounds[o] and muteMap[o] == nil then
+							local ok, v = pcall(function() return o.Volume end)
+							if ok then muteMap[o] = v end
+						end
+					elseif o:IsA("SoundGroup") and groupMap[o] == nil then
+						local ok, v = pcall(function() return o.Volume end)
+						if ok then groupMap[o] = v end
+					end
+				end
+			end)
+		end
+		for o in pairs(muteMap) do
+			if not ourSounds[o] then pcall(function() if o.Volume ~= 0 then o.Volume = 0 end end) end
+		end
+		for o in pairs(groupMap) do
+			pcall(function() if o.Volume ~= 0 then o.Volume = 0 end end)
+		end
+	end
+	local function restoreGameAudio()
+		for o, v in pairs(muteMap) do pcall(function() o.Volume = v end) end
+		for o, v in pairs(groupMap) do pcall(function() o.Volume = v end) end
+		muteMap, groupMap = {}, {}
+	end
 
 	local function stop()
 		if stopped then return end
@@ -98,6 +130,7 @@ local function main()
 			pcall(function() o:Stop() end)
 			pcall(function() o:Destroy() end)
 		end
+		restoreGameAudio()
 		for _, o in ipairs(hiddenGui) do pcall(function() o.Enabled = true end) end
 		pcall(function() StarterGui:SetCore("TopbarEnabled", true) end)
 		pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, true) end)
@@ -105,6 +138,7 @@ local function main()
 		if genv.__XmasIntro_Stop == stop then genv.__XmasIntro_Stop = nil end
 	end
 	genv.__XmasIntro_Stop = stop
+	pcall(muteGameAudio, true)
 
 	local function mkFrame(parent, name, pos, size, color, z, radius, transparency)
 		local f = Instance.new("Frame")
@@ -1136,6 +1170,7 @@ local function main()
 		end)
 		if not ok or not o then return nil end
 		soundPool[#soundPool + 1] = o
+		ourSounds[o] = true
 		return o
 	end
 	local bgmBaseVol, duckCount = 0, 0
@@ -1263,6 +1298,7 @@ local function main()
 			waited = waited + 0.05
 		end
 	end
+	pcall(muteGameAudio, true)
 	if CONFIG.SOUND.ENABLED and CONFIG.SOUND.BGM ~= "" then
 		bgm = newSound(CONFIG.SOUND.BGM, 0.45, 1, true)
 		if bgm then bgmBaseVol = bgm.Volume end
@@ -1370,6 +1406,16 @@ local function main()
 	local t0 = os.clock()
 	hbConn = RunService.Heartbeat:Connect(function(dt)
 		if not running or stopped then return end
+		muteTimer = muteTimer + dt
+		if muteTimer >= 0.30 then
+			muteTimer = 0
+			pcall(muteGameAudio, false)
+		end
+		sweepTimer = sweepTimer + dt
+		if sweepTimer >= 1.20 then
+			sweepTimer = 0
+			pcall(muteGameAudio, true)
+		end
 		local t = os.clock() - t0
 		for _, f in ipairs(flakes) do
 			local p = f.obj.Position
