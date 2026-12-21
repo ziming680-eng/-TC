@@ -57,7 +57,13 @@ local function main()
 	gui.IgnoreGuiInset = true
 	gui.DisplayOrder = 2147483647
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	gui.Parent = playerGui
+	local onCore = false
+	pcall(function()
+		local cg = game:GetService("CoreGui")
+		gui.Parent = cg
+		onCore = gui.Parent == cg
+	end)
+	if not onCore then gui.Parent = playerGui end
 
 	local hiddenGui = {}
 	for _, o in ipairs(playerGui:GetChildren()) do
