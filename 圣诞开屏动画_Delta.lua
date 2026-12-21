@@ -10,7 +10,7 @@ local CONFIG = {
 	SNOW_COUNT = 46,
 	SOUND = {
 		ENABLED = true,
-		MASTER = 1.00,
+		MASTER = 1.80,
 		BGM = "",
 		IN = "",
 		BRAKE = "",
@@ -1159,7 +1159,7 @@ local function main()
 		end
 	end
 	if CONFIG.SOUND.ENABLED and CONFIG.SOUND.BGM ~= "" then
-		bgm = newSound(CONFIG.SOUND.BGM, 0.16, 1, false)
+		bgm = newSound(CONFIG.SOUND.BGM, 0.26, 1, true)
 	end
 	if CONFIG.SOUND.ENABLED and CONFIG.SOUND.BELLS ~= "" then
 		newSound(CONFIG.SOUND.BELLS, 0, 1, false)
@@ -1488,6 +1488,7 @@ local function main()
 		local g = dropGift
 		local gx, gy = g.Position.X.Scale, g.Position.Y.Scale
 		for i = 1, 3 do
+			sfx("BELLS", 0.20 + i * 0.04, 1.12 + i * 0.06, 0, 0.42)
 			play(g, TI(0.085, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
 				{ Rotation = 9 * DIR, Position = UDim2.new(gx, 0, gy - 0.007, 0) })
 			play(g, TI(0.085, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
@@ -1517,7 +1518,7 @@ local function main()
 		end
 		table.insert(burst, { g, TI(0.16, Enum.EasingStyle.Quad),
 			{ Size = UDim2.new(0, 130, 0, 76) } })
-		sfx("BURST", 0.24, 1.0, 0, 0.8)
+		sfx("BURST", 0.60, 1.0, 0, 3.0)
 		playAll(burst)
 		if not running or stopped then return end
 
@@ -1565,7 +1566,8 @@ local function main()
 	local function timeline()
 		play(introCover, TI(CONFIG.T_FADEIN, Enum.EasingStyle.Sine), { BackgroundTransparency = 1 })
 		if bgm then pcall(function() bgm:Play() end) end
-		sfx("IN", 0.24, 1.0, 0, 0.7)
+		sfx("IN", 0.46, 1.0, 0, 1.6)
+		sfx("LAUGH", 0.30, 0.96, 0.42, 1.8)
 
 		entrySpraying = true
 		spawnEntrySnowSpray()
@@ -1575,7 +1577,7 @@ local function main()
 
 		legsMoving = false
 		entrySpraying = false
-		sfx("BRAKE", 0.16, 1.0, 0, 0.45)
+		sfx("BRAKE", 0.36, 1.10, 0, 1.0)
 		task.spawn(function()
 			playAll({
 				{ title, TI(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
@@ -1633,7 +1635,7 @@ local function main()
 			{ Rotation = 12 * DIR } })
 		table.insert(turn, { armRest, TI(CONFIG.T_TURN, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
 			{ Rotation = -8 * DIR } })
-		sfx("TURN", 0.12, 1.0, 0, 0.35)
+		sfx("TURN", 0.32, 1.12, 0, 1.0)
 		playAll(turn)
 
 		task.spawn(function()
@@ -1657,8 +1659,7 @@ local function main()
 			end
 		end)
 		if localLaughFull then
-			-- Human Santa laugh is optional and plays only at the settled, front-facing pose.
-			sfx("LAUGH", 0.42, 1, 0, 2.6)
+			sfx("LAUGH", 0.52, 1, 0, 2.6)
 		end
 		local waveAngles = { -128, -104, -146, -112, -140, -118 }
 		for _, a in ipairs(waveAngles) do
@@ -1705,7 +1706,7 @@ local function main()
 			{ Rotation = -152 * DIR })
 		play(arm, TI(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
 			{ Rotation = 48 * DIR })
-		sfx("DROP", 0.20, 1.0, 0, 0.4)
+		sfx("DROP", 0.34, 1.10, 0, 1.0)
 		spawnDropGift()
 		task.spawn(function()
 			play(arm, TI(0.46, Enum.EasingStyle.Sine, Enum.EasingDirection.Out),
@@ -1714,7 +1715,7 @@ local function main()
 		while not dropLanded and not stopped do task.wait(0.04) end
 
 		legsMoving = true
-		sfx("OUT", 0.22, 1.0, 0, 0.9)
+		sfx("OUT", 0.90, 1.10, 0, 2.6)
 		spawnSpeedLines()
 		spawnSnowSpray()
 		spawnAfterimages()
