@@ -10,27 +10,17 @@ local CONFIG = {
 	SNOW_COUNT = 46,
 	SOUND = {
 		ENABLED = true,
-		MASTER = 1.80,
+		MASTER = 1.50,
 		BGM = "",
-		IN = "",
-		BRAKE = "",
-		TURN = "",
 		LAUGH = "",
-		BELLS = "",
-		DROP = "",
-		BURST = "",
 		OUT = "",
+		GIFT = "",
 	},
 	LOCAL_AUDIO = {
 		BGM = "xmas_bgm.wav",
-		IN = "xmas_in.wav",
-		BRAKE = "xmas_brake.wav",
-		TURN = "xmas_turn.wav",
 		LAUGH = "xmas_laugh.wav",
-		BELLS = "xmas_bells.wav",
-		DROP = "xmas_drop.wav",
-		BURST = "xmas_burst.wav",
 		OUT = "xmas_out.wav",
+		GIFT = "xmas_gift.wav",
 	},
 	GREETING = "Ho Ho Ho!",
 	TITLE = "MERRY CHRISTMAS",
@@ -1128,19 +1118,42 @@ local function main()
 		soundPool[#soundPool + 1] = o
 		return o
 	end
+	local bgmBaseVol, duckCount = 0, 0
+	local function setBgmVol(v, dur)
+		if not bgm then return end
+		pcall(function()
+			if dur and dur > 0 then
+				TweenService:Create(bgm, TI(dur, Enum.EasingStyle.Sine,
+					Enum.EasingDirection.InOut), { Volume = v }):Play()
+			else
+				bgm.Volume = v
+			end
+		end)
+	end
+	local function duckBgm()
+		duckCount = duckCount + 1
+		if duckCount == 1 then setBgmVol(bgmBaseVol * 0.30, 0.12) end
+	end
+	local function unduckBgm()
+		duckCount = math.max(0, duckCount - 1)
+		if duckCount == 0 and not fading then setBgmVol(bgmBaseVol, 0.30) end
+	end
 	local function sfx(key, vol, speed, delay, life)
 		if not CONFIG.SOUND.ENABLED then return end
 		local id = CONFIG.SOUND[key]
 		if not id or id == "" then return end
+		local duck = key == "LAUGH" or key == "OUT" or key == "GIFT"
 		task.spawn(function()
 			if delay and delay > 0 then task.wait(delay) end
 			if not running or stopped then return end
 			local o = newSound(id, vol, speed, false)
 			if not o then return end
+			if duck then duckBgm() end
 			pcall(function() o:Play() end)
 			task.delay(life or 6.5, function()
 				pcall(function() o:Stop() end)
 				pcall(function() o:Destroy() end)
+				if duck then unduckBgm() end
 			end)
 		end)
 	end
@@ -1159,10 +1172,8 @@ local function main()
 		end
 	end
 	if CONFIG.SOUND.ENABLED and CONFIG.SOUND.BGM ~= "" then
-		bgm = newSound(CONFIG.SOUND.BGM, 0.26, 1, true)
-	end
-	if CONFIG.SOUND.ENABLED and CONFIG.SOUND.BELLS ~= "" then
-		newSound(CONFIG.SOUND.BELLS, 0, 1, false)
+		bgm = newSound(CONFIG.SOUND.BGM, 0.20, 1, true)
+		if bgm then bgmBaseVol = bgm.Volume end
 	end
 	if CONFIG.SOUND.ENABLED and CONFIG.SOUND.LAUGH ~= "" then
 		newSound(CONFIG.SOUND.LAUGH, 0, 1, false)
@@ -1488,7 +1499,6 @@ local function main()
 		local g = dropGift
 		local gx, gy = g.Position.X.Scale, g.Position.Y.Scale
 		for i = 1, 3 do
-			sfx("BELLS", 0.20 + i * 0.04, 1.12 + i * 0.06, 0, 0.42)
 			play(g, TI(0.085, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
 				{ Rotation = 9 * DIR, Position = UDim2.new(gx, 0, gy - 0.007, 0) })
 			play(g, TI(0.085, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
@@ -1518,7 +1528,6 @@ local function main()
 		end
 		table.insert(burst, { g, TI(0.16, Enum.EasingStyle.Quad),
 			{ Size = UDim2.new(0, 130, 0, 76) } })
-		sfx("BURST", 0.60, 1.0, 0, 3.0)
 		playAll(burst)
 		if not running or stopped then return end
 
@@ -1549,6 +1558,7 @@ local function main()
 		giftGrad.Parent = g
 		local flash = mkFrame(root, "GiftFlash", UDim2.new(-0.05, 0, -0.05, 0),
 			UDim2.new(1.1, 0, 1.1, 0), WHITE, 31, nil, 1)
+		sfx("GIFT", 0.62, 1.0, 0, 2.20)
 		playAll({
 			{ dropScale, TI(0.58, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 20 } },
 			{ g, TI(0.58, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
@@ -1566,8 +1576,6 @@ local function main()
 	local function timeline()
 		play(introCover, TI(CONFIG.T_FADEIN, Enum.EasingStyle.Sine), { BackgroundTransparency = 1 })
 		if bgm then pcall(function() bgm:Play() end) end
-		sfx("IN", 0.46, 1.0, 0, 1.6)
-		sfx("LAUGH", 0.30, 0.96, 0.42, 1.8)
 
 		entrySpraying = true
 		spawnEntrySnowSpray()
@@ -1577,7 +1585,6 @@ local function main()
 
 		legsMoving = false
 		entrySpraying = false
-		sfx("BRAKE", 0.36, 1.10, 0, 1.0)
 		task.spawn(function()
 			playAll({
 				{ title, TI(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
@@ -1635,7 +1642,6 @@ local function main()
 			{ Rotation = 12 * DIR } })
 		table.insert(turn, { armRest, TI(CONFIG.T_TURN, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
 			{ Rotation = -8 * DIR } })
-		sfx("TURN", 0.32, 1.12, 0, 1.0)
 		playAll(turn)
 
 		task.spawn(function()
@@ -1659,7 +1665,7 @@ local function main()
 			end
 		end)
 		if localLaughFull then
-			sfx("LAUGH", 0.52, 1, 0, 2.6)
+			sfx("LAUGH", 0.56, 1, 0, 2.30)
 		end
 		local waveAngles = { -128, -104, -146, -112, -140, -118 }
 		for _, a in ipairs(waveAngles) do
@@ -1706,7 +1712,6 @@ local function main()
 			{ Rotation = -152 * DIR })
 		play(arm, TI(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
 			{ Rotation = 48 * DIR })
-		sfx("DROP", 0.34, 1.10, 0, 1.0)
 		spawnDropGift()
 		task.spawn(function()
 			play(arm, TI(0.46, Enum.EasingStyle.Sine, Enum.EasingDirection.Out),
@@ -1715,7 +1720,7 @@ local function main()
 		while not dropLanded and not stopped do task.wait(0.04) end
 
 		legsMoving = true
-		sfx("OUT", 0.90, 1.10, 0, 2.6)
+		sfx("OUT", 0.72, 1.0, 0, 1.95)
 		spawnSpeedLines()
 		spawnSnowSpray()
 		spawnAfterimages()
