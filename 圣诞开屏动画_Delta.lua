@@ -22,6 +22,15 @@ local CONFIG = {
 		OUT = "xmas_out.wav",
 		GIFT = "xmas_gift.wav",
 	},
+	AUDIO_DIR = "开屏动画音频",
+	AUDIO_FALLBACK_DIR = "xmas_audio",
+	AUDIO_WAIT = 8.0,
+	REMOTE = {
+		BGM = "https://raw.githubusercontent.com/ziming680-eng/-TC/refs/heads/main/xmas_bgm.wav",
+		GIFT = "https://raw.githubusercontent.com/ziming680-eng/-TC/refs/heads/main/xmas_gift.wav",
+		LAUGH = "https://raw.githubusercontent.com/ziming680-eng/-TC/refs/heads/main/xmas_laugh.wav",
+		OUT = "https://raw.githubusercontent.com/ziming680-eng/-TC/refs/heads/main/xmas_out.wav",
+	},
 	GREETING = "Ho Ho Ho!",
 	TITLE = "MERRY CHRISTMAS",
 	SUBTITLE = "WISH YOU A WARM WINTER",
@@ -1157,18 +1166,90 @@ local function main()
 			end)
 		end)
 	end
-	if CONFIG.SOUND.ENABLED and type(isfile) == "function"
-		and type(getcustomasset) == "function" then
+	local audioDir = CONFIG.AUDIO_DIR
+	local fallbackDir = CONFIG.AUDIO_FALLBACK_DIR
+	local function validWav(s)
+		return type(s) == "string" and #s > 1000
+			and string.sub(s, 1, 4) == "RIFF" and string.sub(s, 9, 12) == "WAVE"
+	end
+	local function assetPath(d, file) return d .. "/" .. file end
+	local function readCached(p)
+		if type(isfile) ~= "function" or type(readfile) ~= "function" then return nil end
+		local ok, s = pcall(function() return isfile(p) and readfile(p) or nil end)
+		return ok and validWav(s) and s or nil
+	end
+	local function ensureFolder(d)
+		if type(isfolder) == "function" and type(makefolder) == "function" then
+			pcall(function() if not isfolder(d) then makefolder(d) end end)
+		end
+	end
+	local function writeTo(p, body)
+		if type(writefile) ~= "function" then return false end
+		local ok = pcall(function() writefile(p, body) end)
+		return ok
+	end
+	local function toAsset(p)
+		if type(getcustomasset) ~= "function" then return nil end
+		local ok, id = pcall(function() return getcustomasset(p) end)
+		return ok and id and id ~= "" and id or nil
+	end
+	local function fetch(url)
+		for i = 1, 3 do
+			local body
+			if type(request) == "function" then
+				pcall(function()
+					local r = request({ Url = url, Method = "GET" })
+					if r and r.Body then body = r.Body end
+				end)
+			end
+			if not validWav(body) and type(http_request) == "function" then
+				pcall(function()
+					local r = http_request({ Url = url, Method = "GET" })
+					if r and r.Body then body = r.Body end
+				end)
+			end
+			if not validWav(body) then
+				pcall(function() body = game:HttpGet(url, true) end)
+			end
+			if validWav(body) then return body end
+			if stopped then return nil end
+			task.wait(0.15)
+		end
+		return nil
+	end
+	if CONFIG.SOUND.ENABLED then
+		ensureFolder(audioDir)
+		local pending, finished = 0, 0
 		for key, file in pairs(CONFIG.LOCAL_AUDIO) do
-			pcall(function()
-				if isfile(file) then
-					local id = getcustomasset(file)
-					if id and id ~= "" then
+			local url = CONFIG.REMOTE[key]
+			if url then
+				pending = pending + 1
+				task.spawn(function()
+					local mainPath = assetPath(audioDir, file)
+					local body = readCached(mainPath)
+					if not body then
+						body = fetch(url)
+						if body then writeTo(mainPath, body) end
+					end
+					local id = body and toAsset(mainPath) or nil
+					if not id and body then
+						ensureFolder(fallbackDir)
+						local alt = assetPath(fallbackDir, file)
+						if writeTo(alt, body) then id = toAsset(alt) end
+					end
+					if not id and readCached(file) then id = toAsset(file) end
+					if id and not stopped then
 						CONFIG.SOUND[key] = id
 						if key == "LAUGH" then localLaughFull = true end
 					end
-				end
-			end)
+					finished = finished + 1
+				end)
+			end
+		end
+		local waited = 0
+		while finished < pending and waited < CONFIG.AUDIO_WAIT do
+			task.wait(0.05)
+			waited = waited + 0.05
 		end
 	end
 	if CONFIG.SOUND.ENABLED and CONFIG.SOUND.BGM ~= "" then
