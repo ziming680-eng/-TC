@@ -60,48 +60,23 @@ local function main()
 	gui.Parent = playerGui
 
 	local hiddenGui = {}
-	local hiddenCore = {}
-	local hiddenSeen = {}
-	local coreTypes = {}
-	local coreGui = nil
-	pcall(function() coreGui = game:GetService("CoreGui") end)
-
-	local function suppressGUI()
-		local function sweep(container, bucket)
-			if type(container) ~= "userdata" and type(container) ~= "table" then return end
+	for _, o in ipairs(playerGui:GetChildren()) do
+		if o:IsA("ScreenGui") and o ~= gui and o.Enabled then
 			pcall(function()
-				for _, o in ipairs(container:GetChildren()) do
-					if o ~= gui and not hiddenSeen[o] then
-						local ok, was = pcall(function()
-							local e = o.Enabled
-							if e == true then o.Enabled = false end
-							return e
-						end)
-						if ok and was == true then
-							hiddenSeen[o] = true
-							bucket[#bucket + 1] = o
-						end
-					end
-				end
+				o.Enabled = false
+				table.insert(hiddenGui, o)
 			end)
 		end
-		sweep(playerGui, hiddenGui)
-		sweep(coreGui, hiddenCore)
 	end
-	pcall(suppressGUI)
 	pcall(function() StarterGui:SetCore("TopbarEnabled", false) end)
+	pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, false) end)
 	pcall(function()
 		for _, e in ipairs(Enum.CoreGuiType:GetEnumItems()) do
 			if e ~= Enum.CoreGuiType.All then
-				local ok, was = pcall(function() return StarterGui:GetCoreGuiEnabled(e) end)
-				if ok and type(was) == "boolean" then
-					coreTypes[#coreTypes + 1] = { e, was }
-					pcall(function() StarterGui:SetCoreGuiEnabled(e, false) end)
-				end
+				pcall(function() StarterGui:SetCoreGuiEnabled(e, false) end)
 			end
 		end
 	end)
-	pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, false) end)
 
 	local running, stopped = true, false
 	local hbConn, resizeConn, bgm = nil, nil, nil
@@ -118,18 +93,9 @@ local function main()
 			pcall(function() o:Destroy() end)
 		end
 		for _, o in ipairs(hiddenGui) do pcall(function() o.Enabled = true end) end
-		for _, o in ipairs(hiddenCore) do pcall(function() o.Enabled = true end) end
-		for _, it in ipairs(coreTypes) do
-			pcall(function() StarterGui:SetCoreGuiEnabled(it[1], it[2]) end)
-		end
-		if #coreTypes == 0 then
-			pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, true) end)
-		end
 		pcall(function() StarterGui:SetCore("TopbarEnabled", true) end)
+		pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, true) end)
 		pcall(function() gui:Destroy() end)
-		for _, o in ipairs(playerGui:GetChildren()) do
-			if o.Name == "XmasIntro" then pcall(function() o:Destroy() end) end
-		end
 		if genv.__XmasIntro_Stop == stop then genv.__XmasIntro_Stop = nil end
 	end
 	genv.__XmasIntro_Stop = stop
@@ -226,6 +192,7 @@ local function main()
 
 	local root = mkFrame(gui, "Root", UDim2.new(-0.05, 0, -0.05, 0),
 		UDim2.new(1.1, 0, 1.1, 0), Color3.fromRGB(9, 14, 38), 1)
+	root.Active = true
 	local grad = Instance.new("UIGradient")
 	grad.Rotation = 90
 	grad.Color = ColorSequence.new({
@@ -1394,15 +1361,9 @@ local function main()
 	end)
 
 	local shakeUntil, shakeAmp = 0, 0
-	local suppressTimer = 0
 	local t0 = os.clock()
 	hbConn = RunService.Heartbeat:Connect(function(dt)
 		if not running or stopped then return end
-		suppressTimer = suppressTimer + dt
-		if suppressTimer >= 0.25 then
-			suppressTimer = 0
-			pcall(suppressGUI)
-		end
 		local t = os.clock() - t0
 		for _, f in ipairs(flakes) do
 			local p = f.obj.Position
