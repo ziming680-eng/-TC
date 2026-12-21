@@ -1172,7 +1172,7 @@ local function main()
 		end
 	end
 	if CONFIG.SOUND.ENABLED and CONFIG.SOUND.BGM ~= "" then
-		bgm = newSound(CONFIG.SOUND.BGM, 0.20, 1, true)
+		bgm = newSound(CONFIG.SOUND.BGM, 0.45, 1, true)
 		if bgm then bgmBaseVol = bgm.Volume end
 	end
 	if CONFIG.SOUND.ENABLED and CONFIG.SOUND.LAUGH ~= "" then
