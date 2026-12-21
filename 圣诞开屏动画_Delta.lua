@@ -11,23 +11,21 @@ local CONFIG = {
 	SOUND = {
 		ENABLED = true,
 		MASTER = 1.80,
-		BGM = "rbxassetid://9038470580",
-		IN = "rbxassetid://12222095",
-		BRAKE = "rbxassetid://12222132",
-		TURN = "rbxassetid://12222124",
-		VOICE = "",
+		BGM = "",
+		IN = "",
+		BRAKE = "",
+		TURN = "",
 		LAUGH = "",
-		BELLS = "rbxassetid://1845570720",
-		DROP = "rbxassetid://12222140",
-		BURST = "rbxassetid://12222084",
-		OUT = "rbxassetid://12222095",
+		BELLS = "",
+		DROP = "",
+		BURST = "",
+		OUT = "",
 	},
 	LOCAL_AUDIO = {
 		BGM = "xmas_bgm.mp3",
 		IN = "xmas_in.mp3",
 		BRAKE = "xmas_brake.mp3",
 		TURN = "xmas_turn.mp3",
-		VOICE = "xmas_voice.mp3",
 		LAUGH = "xmas_laugh.mp3",
 		BELLS = "xmas_bells.mp3",
 		DROP = "xmas_drop.mp3",
@@ -1166,8 +1164,8 @@ local function main()
 	if CONFIG.SOUND.ENABLED and CONFIG.SOUND.BELLS ~= "" then
 		newSound(CONFIG.SOUND.BELLS, 0, 1, false)
 	end
-	if CONFIG.SOUND.ENABLED and CONFIG.SOUND.VOICE ~= "" then
-		newSound(CONFIG.SOUND.VOICE, 0, 1, false)
+	if CONFIG.SOUND.ENABLED and CONFIG.SOUND.LAUGH ~= "" then
+		newSound(CONFIG.SOUND.LAUGH, 0, 1, false)
 	end
 
 	local startX = DIR == 1 and -0.38 or 1.38
@@ -1569,6 +1567,7 @@ local function main()
 		play(introCover, TI(CONFIG.T_FADEIN, Enum.EasingStyle.Sine), { BackgroundTransparency = 1 })
 		if bgm then pcall(function() bgm:Play() end) end
 		sfx("IN", 0.40, 0.95, 0, 1.6)
+		sfx("LAUGH", 0.34, 0.94, 0.42, 1.8)
 
 		entrySpraying = true
 		spawnEntrySnowSpray()
@@ -1659,15 +1658,10 @@ local function main()
 				task.wait(0.22)
 			end
 		end)
-		if CONFIG.SOUND.VOICE ~= "" then
-			sfx("VOICE", 0.62, 1, 0, 2.4)
-		elseif localLaughFull then
-			sfx("LAUGH", 0.52, 1, 0, 1.8)
-		else
-			local greetKey = (CONFIG.SOUND.LAUGH ~= "" and "LAUGH") or "BELLS"
-			for i = 1, 3 do
-				sfx(greetKey, 0.46 + i * 0.04, 0.98 + i * 0.09, (i - 1) * 0.19, 1.05)
-			end
+		if localLaughFull then
+			sfx("LAUGH", 0.56, 1, 0, 1.8)
+		elseif CONFIG.SOUND.BELLS ~= "" then
+			sfx("BELLS", 0.42, 1, 0, 1.0)
 		end
 		local waveAngles = { -128, -104, -146, -112, -140, -118 }
 		for _, a in ipairs(waveAngles) do
